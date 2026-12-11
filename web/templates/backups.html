@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Configuration Backups{% endblock %}
+{% block breadcrumb %}Configuration Backups{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Configuration Backups</h1>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Device</th>
+        <th>Size</th>
+        <th>Status</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in backups %}
+      <tr>
+        <td class="mono">{{ b.device.name if b.device else 'Unknown' }}</td>
+        <td>{{ b.size_bytes }} bytes</td>
+        <td><span class="badge {{ b.status }}">{{ b.status }}</span></td>
+        <td class="muted">{{ b.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+
+{% block content %}
+  <div class="page-header report-header">
+    <div>
+      <h1 class="page-title">Reports</h1>
+      <p class="page-subtitle">Filter by date to summarize devices, scans, backups, and recent operations.</p>
+    </div>
+
+    <form class="report-filter" action="{{ url_for('reports_page') }}" method="get">
+      <div class="form-row">
+        <label for="start_date">From</label>
+        <input type="date" id="start_date" name="start_date" value="{{ stats.start_date or '' }}" class="form-input" />
+      </div>
+      <div class="form-row">
+        <label for="end_date">To</label>
+        <input type="date" id="end_date" name="end_date" value="{{ stats.end_date or '' }}" class="form-input" />
+      </div>
+      <button type="submit" class="btn-secondary">Apply</button>
+      <a class="btn-primary" href="{{ url_for('reports_pdf', start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}">Download PDF</a>
+    </form>
+  </div>
+
+  <div class="card report-card-shell">
+    <div class="report-grid report-summary">
+      <div class="report-block">
+        <h3 class="report-block-title">Devices</h3>
+        <div class="report-mini-stats">
+          <div class="report-mini-item"><span class="muted">Total</span><strong>{{ stats.total_devices }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Online</span><strong>{{ stats.online_devices }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Offline</span><strong>{{ stats.offline_devices }}</strong></div>
+        </div>
+      </div>
+
+      <div class="report-block">
+        <h3 class="report-block-title">Scans</h3>
+        <div class="report-mini-stats">
+          <div class="report-mini-item"><span class="muted">Total</span><strong>{{ stats.total_scans }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Success</span><strong>{{ stats.success_scans }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Failed</span><strong>{{ stats.failed_scans }}</strong></div>
+        </div>
+      </div>
+
+      <div class="report-block">
+        <h3 class="report-block-title">Backups</h3>
+        <div class="report-mini-stats">
+          <div class="report-mini-item"><span class="muted">Total</span><strong>{{ stats.total_backups }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Success</span><strong>{{ stats.success_backups }}</strong></div>
+          <div class="report-mini-item"><span class="muted">Failed</span><strong>{{ stats.failed_backups }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h3 class="report-block-title">Device type distribution</h3>
+
+      {% if stats.device_types %}
+        {# Embedded data for the existing donut chart JS #}
+        <div id="chart-data" data-dist='{{ stats.device_types | tojson }}' style="display:none;"></div>
+
+        <div class="report-chart-layout">
+          <div class="report-chart-card">
+            <canvas id="donutChart" width="240" height="240"></canvas>
+          </div>
+
+          <div class="report-legend" aria-label="Device type legend">
+            {% for type, count in stats.device_types.items() %}
+              <div class="report-legend-item">
+                <span class="report-legend-dot" data-type="{{ type }}"></span>
+                <span class="report-legend-name">{{ type }}</span>
+                <span class="report-legend-count">{{ count }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="report-fallback-list">
+          <details>
+            <summary>Show raw breakdown</summary>
+            <ul>
+              {% for type, count in stats.device_types.items() %}
+                <li>{{ type }}: {{ count }}</li>
+              {% endfor %}
+            </ul>
+          </details>
+        </div>
+      {% else %}
+        <p class="muted">No devices available.</p>
+      {% endif %}
+    </div>
+
+    <div class="report-section">
+      <h3 class="report-block-title">Recent operations</h3>
+      {% if recent_operations %}
+        <div class="report-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for op in recent_operations %}
+                <tr>
+                  <td>{{ op.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td>{{ op.op_type }}</td>
+                  <td>{{ op.status }}</td>
+                  <td>{{ op.title }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No recent operations logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+

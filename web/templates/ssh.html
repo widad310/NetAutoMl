@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Commandes SSH{% endblock %}
+{% block breadcrumb %}Commandes SSH{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">Commandes SSH</h1></div>
+<div class="card">
+  <div class="ssh-form">
+    <form action="{{ url_for('ssh.run') }}" method="post">
+      <div class="form-row">
+        <label>Équipements</label>
+        <div class="form-multiselect">
+          <div class="form-actions" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <small>Sélectionnez un ou plusieurs équipements.</small>
+            <button type="button" class="btn-link" onclick="toggleAllDevices()">Sélectionner tout</button>
+          </div>
+          <div class="device-list" style="max-height:220px;overflow-y:auto;border:1px solid #2a2f3a;border-radius:8px;padding:0.5rem;background:#0f172a;">
+            {% for d in devices %}
+            <label style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.4rem;">
+              <input type="checkbox" name="device_ids" value="{{ d.id }}" class="device-checkbox" style="width:1rem;height:1rem;" />
+              <span>{{ d.name }} ({{ d.ip_address }})</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Username</label>
+        <input type="text" class="form-input" name="username" placeholder="SSH user (optionnel)" />
+        <div class="muted" style="margin-top:6px; font-size:0.9em;">Si vous laissez vide, les identifiants stockés seront utilisés par équipement.</div>
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" class="form-input" name="password" placeholder="SSH password (optionnel)" />
+      </div>
+      <div class="form-row">
+        <label>Port</label>
+        <input type="text" class="form-input" name="ssh_port" placeholder="22" />
+      </div>
+      <div class="form-row">
+        <label>Configuration</label>
+        <input type="text" class="form-input mono" name="command" placeholder="show version" />
+        <div class="muted" style="margin-top:6px; font-size:0.9em;">Écrivez la configuration une seule fois, puis cliquez sur Déployer.</div>
+      </div>
+      <button type="submit" class="btn-primary">Déployer</button>
+    </form>
+  </div>
+  <div class="terminal" id="terminal">
+    {% if history %}
+    <div class="terminal-log">
+      {% for entry in history %}
+      <pre>{{ entry.command }}\n{{ entry.output or entry.error or 'No output' }}</pre>
+      <hr />
+      {% endfor %}
+    </div>
+    {% else %}
+    <span class="muted">Aucune activité SSH pour le moment.</span>
+    {% endif %}
+  </div>
+</div>
+<script>
+function toggleAllDevices() {
+  const checkboxes = document.querySelectorAll('.device-checkbox');
+  const anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
+  checkboxes.forEach(cb => cb.checked = anyUnchecked);
+}
+</script>
+{% endblock %}

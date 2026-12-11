@@ -1,0 +1,29 @@
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.4s ease-out;
+}
+
+/* Custom scrollbar for main content */
+main::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+main::-webkit-scrollbar-track {
+  background: transparent;
+}
+main::-webkit-scrollbar-thumb {
+  background: #222f3e;
+  border-radius: 3px;
+}
+main::-webkit-scrollbar-thumb:hover {
+  background: #00f0ff;
+}
+
+/* Prevent text selection on sidebar */
+aside {
+  user-select: none;
+}

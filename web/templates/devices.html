@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Devices{% endblock %}
+{% block breadcrumb %}Devices{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Managed Devices</h1>
+  <form action="{{ url_for('devices.sync_gns3') }}" method="post" style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+    <button type="submit" class="btn-secondary">Sync from GNS3</button>
+  </form>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>IP Address</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in devices %}
+      <tr>
+        <td class="mono">{{ d.name }}</td>
+        <td>
+          <span class="tag tag-{{ d.device_type.lower() }}">{{ d.device_type }}</span>
+        </td>
+        <td class="mono">{{ d.ip_address }}</td>
+        <td>
+          <span class="status-pill {{ d.status }}">
+            <span class="dot-sm"></span>{{ d.status }}</span>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="btn-icon edit-btn" title="Edit" data-id="{{ d.id }}" data-name="{{ d.name }}" data-ip="{{ d.ip_address }}" data-type="{{ d.device_type }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L21 6z"/>
+              </svg>
+            </button>
+            <button class="btn-icon ssh-btn" title="SSH" data-id="{{ d.id }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="9 9 12 12 9 15"/>
+              </svg>
+            </button>
+            <button class="btn-icon scan-btn" title="Scan" data-id="{{ d.id }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000;">
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:30px; border-radius:8px; width:90%; max-width:500px;">
+    <h2>Edit Device</h2>
+    <form id="editForm" method="post">
+      <div style="margin-bottom:15px;">
+        <label>Device Name:</label><br>
+        <input type="text" id="editName" readonly style="width:100%; padding:8px;">
+      </div>
+      <div style="margin-bottom:15px;">
+        <label>IP Address:</label><br>
+        <input type="text" id="editIP" name="ip_address" style="width:100%; padding:8px;">
+      </div>
+      <div style="margin-bottom:15px;">
+        <label>Type:</label><br>
+        <select id="editType" name="device_type" style="width:100%; padding:8px;">
+          <option value="Router">Router</option>
+          <option value="Switch">Switch</option>
+          <option value="Firewall">Firewall</option>
+          <option value="Server">Server</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditModal(id, name, ip, type) {
+  document.getElementById('editName').value = name;
+  document.getElementById('editIP').value = ip;
+  document.getElementById('editType').value = type;
+  document.getElementById('editForm').action = `/devices/${id}/edit`;
+  document.getElementById('editModal').style.display = 'block';
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').style.display = 'none';
+}
+
+// Close modal on outside click
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('editModal');
+  if (e.target === modal) modal.style.display = 'none';
+});
+</script>
+<script>
+// attach listeners to action buttons (safer than inline attributes)
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const name = btn.dataset.name || '';
+      const ip = btn.dataset.ip || '';
+      const type = btn.dataset.type || 'Router';
+      openEditModal(id, name, ip, type);
+    });
+  });
+
+  document.querySelectorAll('.ssh-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      window.location.href = `/ssh?device_id=${id}`;
+    });
+  });
+
+  document.querySelectorAll('.scan-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      window.location.href = `/scans?device_id=${id}`;
+    });
+  });
+});
+</script>
+{% endblock %}

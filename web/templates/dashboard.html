@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total Managed<br>Devices</span>
+      <span class="stat-value">{{ stats.total }}</span>
+    </div>
+    <div class="stat-icon icon-blue">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="stat-card featured">
+    <div class="stat-info">
+      <span class="stat-label">Online<br>Devices</span>
+      <span class="stat-value">{{ stats.online }}</span>
+    </div>
+    <div class="stat-icon icon-cyan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <div class="card-bar green"></div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Offline<br>Devices</span>
+      <span class="stat-value">{{ stats.offline }}</span>
+    </div>
+    <div class="stat-icon icon-red">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total<br>Scans Run</span>
+      <span class="stat-value">{{ stats.scans_run }}</span>
+    </div>
+    <div class="stat-icon icon-cyan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Recent<br>Backups</span>
+      <span class="stat-value">{{ stats.backups }}</span>
+    </div>
+    <div class="stat-icon icon-orange">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/>
+        <path d="M3 11v6c0 1.66 4.03 3 9 3s9-1.34 9-3v-6"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Section -->
+ <div class="row-2-cards">
+    <!-- Device Distribution -->
+    <div class="card">
+      <h2 class="card-title">Device Distribution</h2>
+      <div class="donut-wrap">
+        <canvas id="donutChart" width="220" height="220"></canvas>
+      </div>
+      <div class="legend">
+        {% for dtype, count in stats.distribution.items() %}
+        <div class="legend-item">
+          <span class="legend-dot {{ dtype.lower() }}"></span>
+          <span>{{ dtype }}</span>
+          <span class="legend-count">{{ count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ML Predictions -->
+    <div class="card">
+      <h2 class="card-title">Pannes prévues (Anomalies)</h2>
+
+      {% if predictions and predictions|length > 0 %}
+      <div class="report-fallback-list">
+        <div class="report-mini-stats">
+          {% for p in predictions %}
+          <div class="report-mini-item" style="background: rgba(28,35,51,.25);">
+            <div>
+              <div class="report-legend-name">{{ p.name }}</div>
+              <div class="report-legend-count mono">{{ p.ip_address }}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="status-pill {% if p.level == 'critical' %}offline{% else %}online{% endif %}">
+                <span style="font-weight:800">{{ p.level|upper }}</span>
+              </div>
+              <div class="muted mono" style="margin-top:6px">Score: {{ p.score }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+        <p class="muted" style="font-size:.9rem; line-height:1.6">
+          Aucune prédiction disponible pour le moment.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+  
+<div class="bottom-grid">
+
+  <!-- Row 1: Resource Utilization + Traffic Network -->
+  <div class="card resource-traffic-card grid-span-all">
+    <h2 class="card-title">Utilisation des Ressources & Trafic Réseau</h2>
+
+    <div class="resource-traffic-grid">
+      <div class="resource-card">
+        <h3 class="resource-title">Utilisation des Ressources</h3>
+        <div class="gauges-row">
+          <div class="gauge">
+            <canvas id="cpuGauge" width="140" height="140" class="gauge-canvas" aria-label="CPU"></canvas>
+            <div id="cpuPct" style="display:none">{{ stats.resource_utilization.cpu }}%</div>
+            <div class="gauge-label">CPU</div>
+          </div>
+          <div class="gauge">
+            <canvas id="memoryGauge" width="140" height="140" class="gauge-canvas" aria-label="Mémoire"></canvas>
+            <div id="memPct" style="display:none">{{ stats.resource_utilization.memory }}%</div>
+            <div class="gauge-label">Mémoire</div>
+          </div>
+          <div class="gauge">
+            <canvas id="ifaceGauge" width="140" height="140" class="gauge-canvas" aria-label="Interface"></canvas>
+            <div id="ifacePct" style="display:none">{{ stats.resource_utilization.interface }}%</div>
+            <div class="gauge-label">Interface</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-card">
+        <h3 class="resource-title">Trafic Réseau (entrant/sortant)</h3>
+        <div class="traffic-legend">
+          <span class="traffic-item"><span class="traffic-dot in"></span> Entrant</span>
+          <span class="traffic-item"><span class="traffic-dot out"></span> Sortant</span>
+        </div>
+        <div class="traffic-chart">
+          <canvas id="trafficChart" width="680" height="260" aria-label="Trafic réseau"></canvas>
+        </div>
+        <div class="traffic-table" style="display:none;">
+          <table class="data-table">
+
+            <thead>
+              <tr>
+                <th>Heure</th>
+                <th>Entrant</th>
+                <th>Sortant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in stats.traffic_series %}
+              <tr>
+                <td class="mono">{{ p.hour }}</td>
+                <td class="mono">{{ p.entrant }}</td>
+                <td class="mono">{{ p.sortant }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+
+</div>
+
+<div id="chart-data" data-dist='{{ stats.distribution | tojson | safe }}' style="display:none"></div>
+<div id="traffic-data" data-series='{{ stats.traffic_series | tojson | safe }}' style="display:none"></div>
+{% endblock %}

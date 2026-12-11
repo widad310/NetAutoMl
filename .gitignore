@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+env/
+NetAutoML_ML/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & temporary/generated files
+logs/
+*.log
+tmp/
+output/
+
+# Environment variables
+.env
+.env.*
+
+# Node / frontend build
+node_modules/
+dist/
+dist-ssr/
+
+# OS / IDE
+.DS_Store

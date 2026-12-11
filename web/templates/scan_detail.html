@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Scan Details{% endblock %}
+{% block breadcrumb %}Scan Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Scan {{ scan.id }}</h1>
+  <p class="muted">Target: {{ scan.target }} | Status: {{ scan.status }}</p>
+</div>
+<div class="card">
+  <h2>Scan summary</h2>
+  <div class="grid-2">
+    <div><strong>Type</strong><br>{{ scan.scan_type }}</div>
+    <div><strong>Hosts found</strong><br>{{ scan.hosts_found }}</div>
+    <div><strong>Started</strong><br>{{ scan.started_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    <div><strong>Finished</strong><br>{{ scan.finished_at.strftime('%Y-%m-%d %H:%M') if scan.finished_at else 'running' }}</div>
+  </div>
+</div>
+<div class="card">
+  <h2>Results</h2>
+  <table class="data-table">
+    <thead><tr><th>IP Address</th><th>Hostname</th><th>State</th><th>Open Ports</th></tr></thead>
+    <tbody>
+      {% for result in results %}
+      <tr>
+        <td class="mono">{{ result.ip_address }}</td>
+        <td>{{ result.hostname or 'n/a' }}</td>
+        <td>{{ result.state }}</td>
+        <td>{{ result.open_ports }}</td>
+      </tr>
+      {% endfor %}
+      {% if not results %}
+      <tr><td colspan="4" class="muted">No scan results available.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

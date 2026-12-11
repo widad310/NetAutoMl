@@ -1,0 +1,11 @@
+flask
+flask-socketio
+pyyaml
+netmiko
+python-nmap
+scapy
+pandas
+numpy
+scikit-learn
+loguru
+sqlalchemy

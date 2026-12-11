@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Backup Details{% endblock %}
+{% block breadcrumb %}Backup Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Backup {{ backup.id }}</h1>
+  <p class="muted">Device: {{ backup.device.name if backup.device else 'Unknown' }} | Status: {{ backup.status }}</p>
+</div>
+<div class="card">
+  <h2>Backup Content</h2>
+  <pre class="code-block">{{ backup.content }}</pre>
+</div>
+{% endblock %}
